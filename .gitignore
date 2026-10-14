@@ -1,0 +1,88 @@
+# === Secrets ===
+pat.txt
+*.pem
+*.key
+.env
+.env.*
+secrets/
+
+# === Python ===
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# === Virtual environments ===
+venv/
+.venv/
+env/
+.env/
+envs/
+ENV/
+
+# === Jupyter ===
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# === IDE ===
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# === OS ===
+.DS_Store
+Thumbs.db
+
+# === ML artifacts (large files belong in /data) ===
+*.pth
+*.pt
+*.ckpt
+*.bin
+*.safetensors
+*.h5
+checkpoints/
+outputs/
+runs/
+wandb/
+mlruns/
+lightning_logs/
+
+# === Logs ===
+*.log
+logs/
+
+# === Data (raw / processed) ===
+# Datasets live under /data — never committed to the repo.
+data/
+datasets/
+*.csv.gz
+*.parquet
+*.feather
+*.hdf5
+
+# === Experiment prediction dumps ===
+# Only commit small metric CSVs / JSONL / MD / JSON. Large per-seed npz dumps
+# are excluded from the repo.
+*.npz
+
+# === Third-party reference code (kept local, not committed) ===
+baseline/Finance/

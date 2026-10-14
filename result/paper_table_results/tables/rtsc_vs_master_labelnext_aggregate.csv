@@ -1,0 +1,4 @@
+model,ic_mean,ic_std,rankic_mean,rankic_std,ar_pct,ar_std_pct,sr,sr_std,lsar_pct,lsar_std_pct
+"RTSC (label=prev, 30 seeds)",0.0333,0.0270,0.0401,0.0245,26.9573,8.2209,1.9395,0.5269,10.3724,9.5549
+"RTSC (label=next, 10 seeds)",0.0308,0.0230,0.0409,0.0254,25.2281,6.0352,1.8996,0.4486,8.1546,8.5472
+MASTER (10 seeds),0.0177,0.0275,0.0143,0.0231,16.0065,7.1009,0.8854,0.3516,-5.1671,9.4810

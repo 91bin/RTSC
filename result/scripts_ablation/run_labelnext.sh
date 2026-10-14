@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+# 3d_index_in_both variant with --label-anchor next (MASTER/Qlib LABEL0).
+# Output to result/ablation/3d_labelnext/all/.
+set -uo pipefail
+ROOT=/app
+cd "$ROOT"
+SEEDS_STR="${SEEDS_STR:?SEEDS_STR env required}"
+DS_STR="${DS_STR:?DS_STR env required}"
+IFS=' ' read -r -a SEED_ARR <<< "$SEEDS_STR"
+IFS=' ' read -r -a DS_ARR <<< "$DS_STR"
+
+BASE_ARGS=(
+  --experiments dtml
+  --dtml-datasets "${DS_ARR[@]}"
+  --seeds "${SEED_ARR[@]}"
+  --dtml-seq-len 40 --dtml-pred-horizon 10
+  --label-anchor next
+  --epochs 40 --patience 40
+  --feature-tokenizer ft_linear --feature-reduction mean
+  --dtml-threshold 0.49 --dtml-threshold-mode train_self_positive_rate_clipped
+  --dtml-threshold-min 0.4 --dtml-threshold-max 0.5
+  --dtml-positive-rate-target-offset 0.1
+  --dtml-positive-rate-target-low-train-rate-floor 0.495
+  --dtml-positive-rate-target-low-train-rate-offset 0.15
+  --dtml-train-rate-fixed-threshold-band 0.489:0.491:0.505
+  --dtml-train-rate-fixed-threshold-band 0.497:0.5:0.535
+  --dtml-train-rate-fixed-threshold-band 0.501:0.503:0.39
+  --dtml-train-rate-fixed-threshold-band 0.503:0.505:0.39
+  --dtml-train-rate-fixed-threshold-band 0.506:0.508:0.455
+  --dtml-train-rate-fixed-threshold-band 0.51:0.513:0.43
+  --dtml-train-rate-fixed-threshold-band 0.52:0.523:0.455
+  --dtml-batch-size 32 --dtml-eval-batch-size 128
+  --amp --save-test-predictions
+)
+
+VARIANT_ARGS=(
+  --history-extra-features label_return_marketidx --history-extra-placement post_norm
+  --include-market-index
+  --market-prior-head mlp --market-prior-scale 0.5 --market-prior-hidden 32
+  --market-prior-train-positive-rate-floor 0.495
+  --market-prior-train-positive-rate-low-scale 0.0
+  --aux-lens-mode dist_triplet
+  --lens-neg-selection student_t_tail
+  --lens-neg-nu 4 --lens-neg-scale 1.0 --lens-neg-p-threshold 0.05
+  --lens-lambda-nce 0.1 --lens-lambda-adaptive
+  --lens-noise-location token
+  --lens-view-feature-dropout 0.0 --lens-view-time-mask-prob 0.0
+)
+
+OUT=result/ablation/3d_labelnext/all
+LOG_DIR=result/logs/labelnext
+mkdir -p "$OUT" "$LOG_DIR"
+LOGFILE="$LOG_DIR/gpu${CUDA_VISIBLE_DEVICES:-0}_ds$(echo "$DS_STR" | tr ' ' '_').log"
+echo "[$(date +%F_%T)] START labelnext datasets=${DS_STR} seeds=${SEEDS_STR} gpu=${CUDA_VISIBLE_DEVICES:-?}" | tee -a "$LOGFILE"
+
+PYTHONPATH="$ROOT/model" python3 -u -m cli \
+  "${BASE_ARGS[@]}" \
+  "${VARIANT_ARGS[@]}" \
+  --gpu-memory-fraction 0.85 \
+  --run-id "labelnext_gpu${CUDA_VISIBLE_DEVICES:-0}" \
+  --out-dir "$OUT" \
+  >>"$LOGFILE" 2>&1
+ec=$?
+echo "[$(date +%F_%T)] END labelnext datasets=${DS_STR} gpu=${CUDA_VISIBLE_DEVICES:-?} exit=$ec" | tee -a "$LOGFILE"
+exit $ec

@@ -1,0 +1,38 @@
+services:
+  rtsc:
+    container_name: rtsc_dev
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      args:
+        USERNAME: vscode
+        USER_UID: "1010"
+        USER_GID: "1010"
+    image: rtsc:v1
+
+    # 1. Mount host /data (datasets) into the container at /data.
+    # 2. Bind-mount the project directory at /app so host edits are visible live.
+    volumes:
+      - /data:/data
+      - .:/app
+
+    # 3. Full host resources.
+    ipc: host                  # Share host IPC namespace → /dev/shm sized as on host (needed by PyTorch DataLoader).
+    shm_size: '128g'           # Explicit safety net even with ipc:host.
+    ulimits:
+      memlock: -1              # Unlimited locked memory (required by NCCL / RDMA).
+      stack: 67108864          # 64 MB stack.
+    # No CPU / memory caps — inherits Docker defaults (host resources available).
+
+    # Expose all GPUs.
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: ["gpu"]
+
+    stdin_open: true
+    tty: true
+    command: sleep infinity
